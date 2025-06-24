@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>__MSG_extensionName__</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1 data-i18n="subscriptionNotifier">Subscription Notifier</h1>
+    
+    <div class="add-subscription">
+      <h2 data-i18n="addSubscription">Add Subscription</h2>
+      
+      <div class="popular-services">
+        <h3 data-i18n="popularServices">Popular Services</h3>
+        <div class="service-buttons" id="serviceButtons">
+          <!-- Service buttons will be dynamically generated -->
+        </div>
+      </div>
+      
+      <div class="custom-service">
+        <h3 data-i18n="customService">Custom Service</h3>
+        <input type="text" id="serviceName" data-i18n-placeholder="serviceName" placeholder="Service name">
+        <input type="date" id="subscriptionDate" data-i18n-title="subscriptionStartDate" title="When did you subscribe?">
+        <select id="billingCycle">
+          <option value="monthly" data-i18n="billingCycleMonthly">Monthly (1 month)</option>
+          <option value="30days" data-i18n="billingCycle30Days">Every 30 days</option>
+          <option value="yearly" data-i18n="billingCycleYearly">Yearly</option>
+        </select>
+        
+        <div class="reminder-options">
+          <h4 data-i18n="reminderDaysBefore">Reminder Days Before</h4>
+          <div class="reminder-checkboxes">
+            <label><input type="checkbox" value="1"> <span data-i18n="reminderDay1">1 day</span></label>
+            <label><input type="checkbox" value="3"> <span data-i18n="reminderDay3">3 days</span></label>
+            <label><input type="checkbox" value="5"> <span data-i18n="reminderDay5">5 days</span></label>
+            <label><input type="checkbox" id="customReminder"> <span data-i18n="reminderCustom">Custom:</span> <input type="number" id="customReminderDays" min="1" max="30" disabled></label>
+          </div>
+        </div>
+        
+        <button id="addSubscription" data-i18n="addSubscriptionButton">Add Subscription</button>
+      </div>
+    </div>
+    
+    <div class="subscriptions-list">
+      <h2 data-i18n="yourSubscriptions">Your Subscriptions</h2>
+      <div id="subscriptionsList"></div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

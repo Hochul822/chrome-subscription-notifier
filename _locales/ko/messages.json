@@ -1,0 +1,160 @@
+{
+  "extensionName": {
+    "message": "구독 알리미",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "구독 서비스의 결제일을 관리하고 알림을 받으세요",
+    "description": "Description of the extension"
+  },
+  "subscriptionNotifier": {
+    "message": "구독 알리미",
+    "description": "Main heading"
+  },
+  "addSubscription": {
+    "message": "구독 추가",
+    "description": "Add subscription section title"
+  },
+  "popularServices": {
+    "message": "인기 서비스",
+    "description": "Popular services section title"
+  },
+  "customService": {
+    "message": "직접 입력",
+    "description": "Custom service section title"
+  },
+  "serviceName": {
+    "message": "서비스 이름",
+    "description": "Service name input placeholder"
+  },
+  "subscriptionStartDate": {
+    "message": "언제 구독하셨나요?",
+    "description": "Subscription start date input title"
+  },
+  "subscribedOn": {
+    "message": "구독 시작일",
+    "description": "Subscription start date label in subscription item"
+  },
+  "billingCycleMonthly": {
+    "message": "월간 (1개월)",
+    "description": "Monthly billing cycle option"
+  },
+  "billingCycle30Days": {
+    "message": "30일마다",
+    "description": "30 days billing cycle option"
+  },
+  "billingCycleYearly": {
+    "message": "연간",
+    "description": "Yearly billing cycle option"
+  },
+  "reminderDaysBefore": {
+    "message": "알림 설정",
+    "description": "Reminder options title"
+  },
+  "reminderDay1": {
+    "message": "1일 전",
+    "description": "1 day reminder option"
+  },
+  "reminderDay3": {
+    "message": "3일 전",
+    "description": "3 days reminder option"
+  },
+  "reminderDay5": {
+    "message": "5일 전",
+    "description": "5 days reminder option"
+  },
+  "reminderCustom": {
+    "message": "직접 입력:",
+    "description": "Custom reminder option"
+  },
+  "addSubscriptionButton": {
+    "message": "구독 추가",
+    "description": "Add subscription button text"
+  },
+  "yourSubscriptions": {
+    "message": "내 구독 목록",
+    "description": "Subscriptions list title"
+  },
+  "noSubscriptions": {
+    "message": "아직 추가된 구독이 없습니다",
+    "description": "Empty subscriptions list message"
+  },
+  "nextBilling": {
+    "message": "다음 결제",
+    "description": "Next billing label in subscription item"
+  },
+  "cycle": {
+    "message": "주기",
+    "description": "Cycle label in subscription item"
+  },
+  "reminders": {
+    "message": "알림",
+    "description": "Reminders label in subscription item"
+  },
+  "noRemindersSet": {
+    "message": "알림 설정 없음",
+    "description": "No reminders message in subscription item"
+  },
+  "daysBefore": {
+    "message": "일 전",
+    "description": "Days before text in reminder display"
+  },
+  "days": {
+    "message": "일",
+    "description": "Days text for countdown"
+  },
+  "removeButton": {
+    "message": "삭제",
+    "description": "Remove button text"
+  },
+  "fillServiceAndDate": {
+    "message": "서비스 이름과 구독 시작일을 입력해주세요",
+    "description": "Validation message for empty fields"
+  },
+  "selectReminder": {
+    "message": "알림 옵션을 최소 하나 선택해주세요",
+    "description": "Validation message for no reminders selected"
+  },
+  "subscriptionReminder": {
+    "message": "구독 알림: $serviceName$",
+    "description": "Notification title",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "넷플릭스"
+      }
+    }
+  },
+  "billedTomorrow": {
+    "message": "내일 구독료가 결제됩니다!",
+    "description": "Notification message for 1 day reminder"
+  },
+  "billedInDays": {
+    "message": "$days$일 후 구독료가 결제됩니다.",
+    "description": "Notification message for multiple days reminder",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "billingDate": {
+    "message": "결제일: $date$",
+    "description": "Billing date in notification",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "2024년 12월 15일"
+      }
+    }
+  },
+  "viewSubscriptions": {
+    "message": "구독 보기",
+    "description": "Notification button text"
+  },
+  "dismiss": {
+    "message": "닫기",
+    "description": "Notification dismiss button text"
+  }
+}

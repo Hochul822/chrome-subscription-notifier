@@ -1,0 +1,5 @@
+
+    <svg width="128" height="128" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="64" cy="64" r="62" fill="#4285f4" stroke="#1565c0" stroke-width="2"/>
+        <text x="64" y="67" font-family="Arial" font-size="32" fill="white" text-anchor="middle">📅</text>
+    </svg>

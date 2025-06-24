@@ -1,0 +1,25 @@
+<svg width="48" height="48" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4285f4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a73e8;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="bellGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ffffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f1f3f4;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="64" cy="64" r="60" fill="url(#bgGradient)" stroke="#1565c0" stroke-width="2"/>
+  <path d="M 64 26 C 52 26, 41 36, 41 50 L 41 70 C 41 75, 36 79, 32 79 L 96 79 C 92 79, 87 75, 87 70 L 87 50 C 87 36, 76 26, 64 26 Z" fill="url(#bellGradient)" stroke="#1565c0" stroke-width="2"/>
+  <rect x="60" y="21" width="8" height="8" rx="2" fill="url(#bellGradient)" stroke="#1565c0" stroke-width="1"/>
+  <ellipse cx="64" cy="84" rx="6" ry="4" fill="url(#bellGradient)" stroke="#1565c0" stroke-width="1"/>
+  <rect x="71" y="46" width="19" height="15" rx="2" fill="#ff6b35" stroke="#e55100" stroke-width="1"/>
+  <rect x="73" y="43" width="2" height="5" fill="#e55100"/>
+  <rect x="76" y="43" width="2" height="5" fill="#e55100"/>
+  <rect x="79" y="43" width="2" height="5" fill="#e55100"/>
+  <rect x="82" y="43" width="2" height="5" fill="#e55100"/>
+  <rect x="85" y="43" width="2" height="5" fill="#e55100"/>
+  <text x="80" y="56" font-family="Arial, sans-serif" font-size="9" font-weight="bold" fill="white" text-anchor="middle">$</text>
+  <circle cx="84" cy="36" r="4" fill="#ff4444" stroke="#ffffff" stroke-width="1"/>
+  <circle cx="90" cy="42" r="3" fill="#ff6b35" stroke="#ffffff" stroke-width="1"/>
+</svg>

@@ -1,0 +1,427 @@
+class SubscriptionManager {
+  constructor() {
+    this.subscriptions = [];
+    this.popularServices = [
+      { 
+        name: 'Netflix', 
+        defaultCycle: 'monthly',
+        favicon: 'https://www.netflix.com/favicon.ico',
+        color: '#E50914'
+      },
+      { 
+        name: 'YouTube Premium', 
+        defaultCycle: 'monthly',
+        favicon: 'https://www.youtube.com/favicon.ico',
+        color: '#FF0000'
+      },
+      { 
+        name: 'Coupang Wow', 
+        defaultCycle: 'monthly',
+        favicon: 'https://www.coupang.com/favicon.ico',
+        color: '#FF6B35'
+      },
+      { 
+        name: 'TVing', 
+        defaultCycle: 'monthly',
+        favicon: 'https://www.tving.com/favicon.ico',
+        color: '#FF6B35'
+      },
+      { 
+        name: 'Wave', 
+        defaultCycle: 'monthly',
+        favicon: 'https://www.wavve.com/favicon.ico',
+        color: '#1E3A8A'
+      },
+      { 
+        name: 'Naver Membership', 
+        defaultCycle: 'monthly',
+        favicon: 'https://www.naver.com/favicon.ico',
+        color: '#03C75A'
+      }
+    ];
+    this.init();
+  }
+
+  async init() {
+    this.initializeI18n();
+    await this.loadSubscriptions();
+    this.renderServiceButtons();
+    this.setupEventListeners();
+    this.renderSubscriptions();
+  }
+
+  initializeI18n() {
+    // Replace text content for elements with data-i18n attribute
+    document.querySelectorAll('[data-i18n]').forEach(element => {
+      const messageKey = element.getAttribute('data-i18n');
+      const message = chrome.i18n.getMessage(messageKey);
+      if (message) {
+        element.textContent = message;
+      }
+    });
+
+    // Replace placeholder text for inputs
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
+      const messageKey = element.getAttribute('data-i18n-placeholder');
+      const message = chrome.i18n.getMessage(messageKey);
+      if (message) {
+        element.placeholder = message;
+      }
+    });
+
+    // Replace title text for inputs
+    document.querySelectorAll('[data-i18n-title]').forEach(element => {
+      const messageKey = element.getAttribute('data-i18n-title');
+      const message = chrome.i18n.getMessage(messageKey);
+      if (message) {
+        element.title = message;
+      }
+    });
+  }
+
+  async loadSubscriptions() {
+    try {
+      const result = await chrome.storage.local.get(['subscriptions']);
+      this.subscriptions = result.subscriptions || [];
+    } catch (error) {
+      console.error('Failed to load subscriptions:', error);
+      this.subscriptions = [];
+    }
+  }
+
+  async saveSubscriptions() {
+    try {
+      await chrome.storage.local.set({ subscriptions: this.subscriptions });
+    } catch (error) {
+      console.error('Failed to save subscriptions:', error);
+    }
+  }
+
+  renderServiceButtons() {
+    const container = document.getElementById('serviceButtons');
+    if (!container) return;
+
+    const buttonsHtml = this.popularServices.map(service => {
+      return `
+        <button class="service-btn" data-service="${service.name}" style="--service-color: ${service.color}">
+          <img src="${service.favicon}" alt="${service.name}" class="service-icon" onerror="this.style.display='none'">
+          <span class="service-name">${service.name}</span>
+        </button>
+      `;
+    }).join('');
+
+    container.innerHTML = buttonsHtml;
+
+    // Add event listeners after buttons are created
+    const serviceButtons = container.querySelectorAll('.service-btn');
+    serviceButtons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        // Use the button element itself, not the clicked target (which might be img or span)
+        const serviceName = button.dataset.service;
+        if (serviceName) {
+          this.fillServiceData(serviceName);
+        }
+      });
+    });
+  }
+
+  setupEventListeners() {
+    const customReminderCheckbox = document.getElementById('customReminder');
+    const customReminderDays = document.getElementById('customReminderDays');
+    
+    customReminderCheckbox?.addEventListener('change', () => {
+      customReminderDays.disabled = !customReminderCheckbox.checked;
+      if (!customReminderCheckbox.checked) {
+        customReminderDays.value = '';
+      }
+    });
+
+    const addButton = document.getElementById('addSubscription');
+    addButton?.addEventListener('click', () => this.addSubscription());
+
+    const serviceNameInput = document.getElementById('serviceName');
+    serviceNameInput?.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        this.addSubscription();
+      }
+    });
+  }
+
+  fillServiceData(serviceName) {
+    const serviceNameInput = document.getElementById('serviceName');
+    const billingCycleSelect = document.getElementById('billingCycle');
+    
+    const service = this.popularServices.find(s => s.name === serviceName);
+    if (service && serviceNameInput && billingCycleSelect) {
+      serviceNameInput.value = service.name;
+      billingCycleSelect.value = service.defaultCycle;
+      
+      // Set today's date as default subscription start date
+      const today = new Date();
+      const subscriptionDateInput = document.getElementById('subscriptionDate');
+      if (subscriptionDateInput) {
+        subscriptionDateInput.value = today.toISOString().split('T')[0];
+      }
+    }
+  }
+
+  calculateNextBillingDate(subscriptionDate, billingCycle) {
+    const startDate = new Date(subscriptionDate);
+    const today = new Date();
+    let nextBilling = new Date(startDate);
+
+    // Always add at least one billing period first
+    switch (billingCycle) {
+      case 'monthly':
+        nextBilling.setMonth(nextBilling.getMonth() + 1);
+        // Then add more months if needed to get a future date
+        while (nextBilling <= today) {
+          nextBilling.setMonth(nextBilling.getMonth() + 1);
+        }
+        break;
+      case '30days':
+        // For 30-day cycles, the subscription date is day 1, so next billing is 29 days later
+        do {
+          nextBilling.setDate(nextBilling.getDate() + 29);
+        } while (nextBilling <= today);
+        break;
+      case 'yearly':
+        nextBilling.setFullYear(nextBilling.getFullYear() + 1);
+        // Then add more years if needed to get a future date
+        while (nextBilling <= today) {
+          nextBilling.setFullYear(nextBilling.getFullYear() + 1);
+        }
+        break;
+    }
+
+    return nextBilling;
+  }
+
+  getReminderDays() {
+    const reminderDays = [];
+    const checkboxes = document.querySelectorAll('.reminder-checkboxes input[type="checkbox"]');
+    
+    checkboxes.forEach(checkbox => {
+      const input = checkbox;
+      if (input.checked && input.value) {
+        if (input.id === 'customReminder') {
+          const customDaysInput = document.getElementById('customReminderDays');
+          const customDays = parseInt(customDaysInput.value);
+          if (!isNaN(customDays) && customDays > 0) {
+            reminderDays.push(customDays);
+          }
+        } else {
+          reminderDays.push(parseInt(input.value));
+        }
+      }
+    });
+
+    return reminderDays.sort((a, b) => b - a);
+  }
+
+  async addSubscription() {
+    const serviceNameInput = document.getElementById('serviceName');
+    const subscriptionDateInput = document.getElementById('subscriptionDate');
+    const billingCycleSelect = document.getElementById('billingCycle');
+
+    const serviceName = serviceNameInput.value.trim();
+    const subscriptionDateStr = subscriptionDateInput.value;
+    const billingCycle = billingCycleSelect.value;
+    const reminderDays = this.getReminderDays();
+
+    if (!serviceName || !subscriptionDateStr) {
+      alert(chrome.i18n.getMessage('fillServiceAndDate'));
+      return;
+    }
+
+    if (reminderDays.length === 0) {
+      alert(chrome.i18n.getMessage('selectReminder'));
+      return;
+    }
+
+    const subscriptionDate = new Date(subscriptionDateStr);
+    const nextBillingDate = this.calculateNextBillingDate(subscriptionDateStr, billingCycle);
+    const now = new Date();
+
+    const newSubscription = {
+      id: Date.now().toString(),
+      name: serviceName,
+      subscriptionDate: subscriptionDate,
+      nextBillingDate: nextBillingDate,
+      billingCycle,
+      reminderDays,
+      isPopular: this.popularServices.some(s => s.name === serviceName),
+      createdAt: now,
+      updatedAt: now
+    };
+
+    this.subscriptions.push(newSubscription);
+    await this.saveSubscriptions();
+    await this.scheduleNotifications(newSubscription);
+    
+    this.clearForm();
+    this.renderSubscriptions();
+  }
+
+  clearForm() {
+    document.getElementById('serviceName').value = '';
+    document.getElementById('subscriptionDate').value = '';
+    document.getElementById('billingCycle').value = 'monthly';
+    
+    const checkboxes = document.querySelectorAll('.reminder-checkboxes input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+      checkbox.checked = false;
+    });
+    
+    document.getElementById('customReminderDays').value = '';
+    document.getElementById('customReminderDays').disabled = true;
+  }
+
+  async removeSubscription(id) {
+    this.subscriptions = this.subscriptions.filter(sub => sub.id !== id);
+    await this.saveSubscriptions();
+    await this.clearNotifications(id);
+    this.renderSubscriptions();
+  }
+
+  renderSubscriptions() {
+    const container = document.getElementById('subscriptionsList');
+    if (!container) return;
+
+    if (this.subscriptions.length === 0) {
+      container.innerHTML = `<div class="no-subscriptions">${chrome.i18n.getMessage('noSubscriptions')}</div>`;
+      return;
+    }
+
+    const html = this.subscriptions
+      .sort((a, b) => new Date(a.nextBillingDate).getTime() - new Date(b.nextBillingDate).getTime())
+      .map(sub => this.createSubscriptionHTML(sub))
+      .join('');
+
+    container.innerHTML = html;
+
+    const removeButtons = container.querySelectorAll('.remove-btn');
+    removeButtons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        const id = e.target.dataset.id;
+        if (id) {
+          this.removeSubscription(id);
+        }
+      });
+    });
+  }
+
+  createSubscriptionHTML(subscription) {
+    const nextBilling = new Date(subscription.nextBillingDate);
+    const subscriptionDate = subscription.subscriptionDate ? new Date(subscription.subscriptionDate) : null;
+    const today = new Date();
+    const daysUntil = Math.ceil((nextBilling.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    
+    const formatDate = (date) => {
+      // Detect current language
+      const currentLang = chrome.i18n.getUILanguage();
+      
+      if (currentLang.startsWith('ko')) {
+        // Korean date format
+        return date.toLocaleDateString('ko-KR', { 
+          month: 'long', 
+          day: 'numeric',
+          year: date.getFullYear() !== today.getFullYear() ? 'numeric' : undefined
+        });
+      } else {
+        // English date format
+        return date.toLocaleDateString('en-US', { 
+          month: 'short', 
+          day: 'numeric',
+          year: date.getFullYear() !== today.getFullYear() ? 'numeric' : undefined
+        });
+      }
+    };
+
+    const reminderText = subscription.reminderDays.length > 0 
+      ? `${chrome.i18n.getMessage('reminders')}: ${subscription.reminderDays.sort((a, b) => a - b).join(', ')} ${chrome.i18n.getMessage('daysBefore')}`
+      : chrome.i18n.getMessage('noRemindersSet');
+
+    // Find matching service for favicon
+    const service = this.popularServices.find(s => s.name === subscription.name);
+    const favicon = service ? service.favicon : null;
+    const color = service ? service.color : '#666';
+
+    const faviconHtml = favicon 
+      ? `<img src="${favicon}" alt="${subscription.name}" class="subscription-icon" onerror="this.style.display='none'">`
+      : '';
+
+    // Build subscription date line if available
+    const subscriptionDateLine = subscriptionDate 
+      ? `${chrome.i18n.getMessage('subscribedOn')}: ${formatDate(subscriptionDate)}<br>`
+      : '';
+
+    return `
+      <div class="subscription-item" style="--service-color: ${color}">
+        <div class="subscription-info">
+          <div class="subscription-name">
+            ${faviconHtml}
+            <span>${subscription.name}</span>
+          </div>
+          <div class="subscription-details">
+            ${subscriptionDateLine}
+            <strong>${chrome.i18n.getMessage('nextBilling')}: ${formatDate(nextBilling)} (${daysUntil} ${chrome.i18n.getMessage('days')})</strong><br>
+            ${chrome.i18n.getMessage('cycle')}: ${this.getLocalizedBillingCycle(subscription.billingCycle)}<br>
+            ${reminderText}
+          </div>
+        </div>
+        <button class="remove-btn" data-id="${subscription.id}">${chrome.i18n.getMessage('removeButton')}</button>
+      </div>
+    `;
+  }
+
+  getLocalizedBillingCycle(cycle) {
+    switch(cycle) {
+      case 'monthly':
+        return chrome.i18n.getMessage('billingCycleMonthly');
+      case '30days':
+        return chrome.i18n.getMessage('billingCycle30Days');
+      case 'yearly':
+        return chrome.i18n.getMessage('billingCycleYearly');
+      default:
+        return cycle;
+    }
+  }
+
+  async scheduleNotifications(subscription) {
+    try {
+      for (const reminderDays of subscription.reminderDays) {
+        const reminderDate = new Date(subscription.nextBillingDate);
+        reminderDate.setDate(reminderDate.getDate() - reminderDays);
+        
+        if (reminderDate > new Date()) {
+          const alarmName = `${subscription.id}_${reminderDays}`;
+          await chrome.alarms.create(alarmName, {
+            when: reminderDate.getTime()
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Failed to schedule notifications:', error);
+    }
+  }
+
+  async clearNotifications(subscriptionId) {
+    try {
+      const alarms = await chrome.alarms.getAll();
+      const subscriptionAlarms = alarms.filter(alarm => 
+        alarm.name.startsWith(`${subscriptionId}_`)
+      );
+      
+      for (const alarm of subscriptionAlarms) {
+        await chrome.alarms.clear(alarm.name);
+      }
+    } catch (error) {
+      console.error('Failed to clear notifications:', error);
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  new SubscriptionManager();
+});

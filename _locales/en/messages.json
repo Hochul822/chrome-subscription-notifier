@@ -1,0 +1,160 @@
+{
+  "extensionName": {
+    "message": "Subscription Notifier",
+    "description": "Name of the extension"
+  },
+  "extensionDescription": {
+    "message": "Manage and get notified about your subscription billing dates",
+    "description": "Description of the extension"
+  },
+  "subscriptionNotifier": {
+    "message": "Subscription Notifier",
+    "description": "Main heading"
+  },
+  "addSubscription": {
+    "message": "Add Subscription",
+    "description": "Add subscription section title"
+  },
+  "popularServices": {
+    "message": "Popular Services",
+    "description": "Popular services section title"
+  },
+  "customService": {
+    "message": "Custom Service",
+    "description": "Custom service section title"
+  },
+  "serviceName": {
+    "message": "Service name",
+    "description": "Service name input placeholder"
+  },
+  "subscriptionStartDate": {
+    "message": "When did you subscribe?",
+    "description": "Subscription start date input title"
+  },
+  "subscribedOn": {
+    "message": "Subscribed on",
+    "description": "Subscription start date label in subscription item"
+  },
+  "billingCycleMonthly": {
+    "message": "Monthly (1 month)",
+    "description": "Monthly billing cycle option"
+  },
+  "billingCycle30Days": {
+    "message": "Every 30 days",
+    "description": "30 days billing cycle option"
+  },
+  "billingCycleYearly": {
+    "message": "Yearly",
+    "description": "Yearly billing cycle option"
+  },
+  "reminderDaysBefore": {
+    "message": "Reminder Days Before",
+    "description": "Reminder options title"
+  },
+  "reminderDay1": {
+    "message": "1 day",
+    "description": "1 day reminder option"
+  },
+  "reminderDay3": {
+    "message": "3 days",
+    "description": "3 days reminder option"
+  },
+  "reminderDay5": {
+    "message": "5 days",
+    "description": "5 days reminder option"
+  },
+  "reminderCustom": {
+    "message": "Custom:",
+    "description": "Custom reminder option"
+  },
+  "addSubscriptionButton": {
+    "message": "Add Subscription",
+    "description": "Add subscription button text"
+  },
+  "yourSubscriptions": {
+    "message": "Your Subscriptions",
+    "description": "Subscriptions list title"
+  },
+  "noSubscriptions": {
+    "message": "No subscriptions added yet",
+    "description": "Empty subscriptions list message"
+  },
+  "nextBilling": {
+    "message": "Next billing",
+    "description": "Next billing label in subscription item"
+  },
+  "cycle": {
+    "message": "Cycle",
+    "description": "Cycle label in subscription item"
+  },
+  "reminders": {
+    "message": "Reminders",
+    "description": "Reminders label in subscription item"
+  },
+  "noRemindersSet": {
+    "message": "No reminders set",
+    "description": "No reminders message in subscription item"
+  },
+  "daysBefore": {
+    "message": "days before",
+    "description": "Days before text in reminder display"
+  },
+  "days": {
+    "message": "days",
+    "description": "Days text for countdown"
+  },
+  "removeButton": {
+    "message": "Remove",
+    "description": "Remove button text"
+  },
+  "fillServiceAndDate": {
+    "message": "Please fill in service name and subscription date",
+    "description": "Validation message for empty fields"
+  },
+  "selectReminder": {
+    "message": "Please select at least one reminder option",
+    "description": "Validation message for no reminders selected"
+  },
+  "subscriptionReminder": {
+    "message": "Subscription Reminder: $serviceName$",
+    "description": "Notification title",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "Netflix"
+      }
+    }
+  },
+  "billedTomorrow": {
+    "message": "Your subscription will be billed tomorrow!",
+    "description": "Notification message for 1 day reminder"
+  },
+  "billedInDays": {
+    "message": "Your subscription will be billed in $days$ days.",
+    "description": "Notification message for multiple days reminder",
+    "placeholders": {
+      "days": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "billingDate": {
+    "message": "Billing date: $date$",
+    "description": "Billing date in notification",
+    "placeholders": {
+      "date": {
+        "content": "$1",
+        "example": "Dec 15, 2024"
+      }
+    }
+  },
+  "viewSubscriptions": {
+    "message": "View Subscriptions",
+    "description": "Notification button text"
+  },
+  "dismiss": {
+    "message": "Dismiss",
+    "description": "Notification dismiss button text"
+  }
+}

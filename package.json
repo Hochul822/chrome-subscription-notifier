@@ -1,0 +1,15 @@
+{
+  "name": "chrome-subscription-notifier",
+  "version": "1.0.0",
+  "description": "Chrome extension for managing subscription billing reminders",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "clean": "rm -f *.js"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.246",
+    "typescript": "^5.0.0"
+  },
+  "type": "module"
+}

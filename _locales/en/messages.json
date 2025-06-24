@@ -35,6 +35,10 @@
     "message": "Subscribed on",
     "description": "Subscription start date label in subscription item"
   },
+  "unknown": {
+    "message": "Unknown",
+    "description": "Unknown date placeholder"
+  },
   "billingCycleMonthly": {
     "message": "Monthly (1 month)",
     "description": "Monthly billing cycle option"

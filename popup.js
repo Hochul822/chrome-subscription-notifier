@@ -82,16 +82,61 @@ class SubscriptionManager {
   async loadSubscriptions() {
     try {
       const result = await chrome.storage.local.get(['subscriptions']);
-      this.subscriptions = result.subscriptions || [];
+      this.subscriptions = (result.subscriptions || []).map(sub => {
+        // Convert date strings back to Date objects
+        const subscription = {
+          ...sub,
+          nextBillingDate: new Date(sub.nextBillingDate),
+          createdAt: new Date(sub.createdAt),
+          updatedAt: new Date(sub.updatedAt)
+        };
+        
+        // Handle legacy subscriptions that don't have subscriptionDate
+        if (sub.subscriptionDate) {
+          subscription.subscriptionDate = new Date(sub.subscriptionDate);
+        } else {
+          // For legacy subscriptions, estimate subscription date by subtracting one billing cycle from next billing
+          subscription.subscriptionDate = this.estimateSubscriptionDate(subscription.nextBillingDate, subscription.billingCycle);
+        }
+        
+        return subscription;
+      });
     } catch (error) {
       console.error('Failed to load subscriptions:', error);
       this.subscriptions = [];
     }
   }
 
+  estimateSubscriptionDate(nextBillingDate, billingCycle) {
+    const estimatedDate = new Date(nextBillingDate);
+    
+    switch (billingCycle) {
+      case 'monthly':
+        estimatedDate.setMonth(estimatedDate.getMonth() - 1);
+        break;
+      case '30days':
+        estimatedDate.setDate(estimatedDate.getDate() - 30);
+        break;
+      case 'yearly':
+        estimatedDate.setFullYear(estimatedDate.getFullYear() - 1);
+        break;
+    }
+    
+    return estimatedDate;
+  }
+
   async saveSubscriptions() {
     try {
-      await chrome.storage.local.set({ subscriptions: this.subscriptions });
+      // Ensure all dates are properly serialized
+      const subscriptionsToSave = this.subscriptions.map(sub => ({
+        ...sub,
+        subscriptionDate: sub.subscriptionDate.toISOString(),
+        nextBillingDate: sub.nextBillingDate.toISOString(),
+        createdAt: sub.createdAt.toISOString(),
+        updatedAt: sub.updatedAt.toISOString()
+      }));
+      
+      await chrome.storage.local.set({ subscriptions: subscriptionsToSave });
     } catch (error) {
       console.error('Failed to save subscriptions:', error);
     }
@@ -350,7 +395,7 @@ class SubscriptionManager {
     // Build subscription date line if available
     const subscriptionDateLine = subscriptionDate 
       ? `${chrome.i18n.getMessage('subscribedOn')}: ${formatDate(subscriptionDate)}<br>`
-      : '';
+      : `${chrome.i18n.getMessage('subscribedOn')}: ${chrome.i18n.getMessage('unknown')}<br>`;
 
     return `
       <div class="subscription-item" style="--service-color: ${color}">

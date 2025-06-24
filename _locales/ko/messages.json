@@ -115,6 +115,10 @@
     "message": "알림 옵션을 최소 하나 선택해주세요",
     "description": "Validation message for no reminders selected"
   },
+  "subscriptionDateTooOld": {
+    "message": "구독 시작일이 너무 오래전입니다 - 다음 결제일이 과거가 됩니다. 더 최근 날짜를 선택해주세요.",
+    "description": "Validation message for subscription date that results in past billing date"
+  },
   "subscriptionReminder": {
     "message": "구독 알림: $serviceName$",
     "description": "Notification title",

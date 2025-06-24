@@ -115,6 +115,10 @@
     "message": "Please select at least one reminder option",
     "description": "Validation message for no reminders selected"
   },
+  "subscriptionDateTooOld": {
+    "message": "Subscription date is too old - next billing would be in the past. Please choose a more recent date.",
+    "description": "Validation message for subscription date that results in past billing date"
+  },
   "subscriptionReminder": {
     "message": "Subscription Reminder: $serviceName$",
     "description": "Notification title",

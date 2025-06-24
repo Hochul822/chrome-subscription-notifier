@@ -167,30 +167,18 @@ class SubscriptionManager {
 
   calculateNextBillingDate(subscriptionDate, billingCycle) {
     const startDate = new Date(subscriptionDate);
-    const today = new Date();
     let nextBilling = new Date(startDate);
-
-    // Always add at least one billing period first
+    
+    // Simply add one billing period - no complex logic
     switch (billingCycle) {
       case 'monthly':
         nextBilling.setMonth(nextBilling.getMonth() + 1);
-        // Then add more months if needed to get a future date
-        while (nextBilling <= today) {
-          nextBilling.setMonth(nextBilling.getMonth() + 1);
-        }
         break;
       case '30days':
-        // For 30-day cycles, the subscription date is day 1, so next billing is 29 days later
-        do {
-          nextBilling.setDate(nextBilling.getDate() + 29);
-        } while (nextBilling <= today);
+        nextBilling.setDate(nextBilling.getDate() + 30);
         break;
       case 'yearly':
         nextBilling.setFullYear(nextBilling.getFullYear() + 1);
-        // Then add more years if needed to get a future date
-        while (nextBilling <= today) {
-          nextBilling.setFullYear(nextBilling.getFullYear() + 1);
-        }
         break;
     }
 
@@ -239,8 +227,16 @@ class SubscriptionManager {
       return;
     }
 
-    const subscriptionDate = new Date(subscriptionDateStr);
+    // Validate that next billing date will be in the future
     const nextBillingDate = this.calculateNextBillingDate(subscriptionDateStr, billingCycle);
+    const today = new Date();
+    
+    if (nextBillingDate <= today) {
+      alert(chrome.i18n.getMessage('subscriptionDateTooOld'));
+      return;
+    }
+
+    const subscriptionDate = new Date(subscriptionDateStr);
     const now = new Date();
 
     const newSubscription = {

@@ -190,6 +190,16 @@ class SubscriptionManager {
         this.addSubscription();
       }
     });
+
+    // Test notification buttons
+    const testNowButton = document.getElementById('testNow');
+    testNowButton?.addEventListener('click', () => this.sendTestNotification(0));
+
+    const test1MinButton = document.getElementById('test1Min');
+    test1MinButton?.addEventListener('click', () => this.sendTestNotification(1));
+
+    const test10MinButton = document.getElementById('test10Min');
+    test10MinButton?.addEventListener('click', () => this.sendTestNotification(10));
   }
 
   fillServiceData(serviceName) {
@@ -352,8 +362,46 @@ class SubscriptionManager {
     });
   }
 
+  getNextValidBillingDate(subscription) {
+    let nextBilling = new Date(subscription.nextBillingDate);
+    const today = new Date();
+    let wasUpdated = false;
+    
+    // Keep advancing billing date until it's in the future
+    while (nextBilling <= today) {
+      switch (subscription.billingCycle) {
+        case 'monthly':
+          nextBilling.setMonth(nextBilling.getMonth() + 1);
+          break;
+        case '30days':
+          nextBilling.setDate(nextBilling.getDate() + 30);
+          break;
+        case 'yearly':
+          nextBilling.setFullYear(nextBilling.getFullYear() + 1);
+          break;
+      }
+      wasUpdated = true;
+    }
+    
+    // If billing date was updated, save the new date
+    if (wasUpdated) {
+      this.updateSubscriptionBillingDate(subscription.id, nextBilling);
+    }
+    
+    return nextBilling;
+  }
+
+  async updateSubscriptionBillingDate(subscriptionId, newBillingDate) {
+    const subscriptionIndex = this.subscriptions.findIndex(sub => sub.id === subscriptionId);
+    if (subscriptionIndex !== -1) {
+      this.subscriptions[subscriptionIndex].nextBillingDate = newBillingDate;
+      this.subscriptions[subscriptionIndex].updatedAt = new Date();
+      await this.saveSubscriptions();
+    }
+  }
+
   createSubscriptionHTML(subscription) {
-    const nextBilling = new Date(subscription.nextBillingDate);
+    const nextBilling = this.getNextValidBillingDate(subscription);
     const subscriptionDate = subscription.subscriptionDate ? new Date(subscription.subscriptionDate) : null;
     const today = new Date();
     const daysUntil = Math.ceil((nextBilling.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
@@ -459,6 +507,29 @@ class SubscriptionManager {
       }
     } catch (error) {
       console.error('Failed to clear notifications:', error);
+    }
+  }
+
+  async sendTestNotification(delayMinutes) {
+    try {
+      const testAlarmName = `test_${Date.now()}`;
+      const when = delayMinutes === 0 ? Date.now() + 1000 : Date.now() + (delayMinutes * 60 * 1000);
+      
+      console.log(`Creating test alarm: ${testAlarmName}, when: ${when}, delay: ${delayMinutes} minutes`);
+      await chrome.alarms.create(testAlarmName, { when });
+      
+      // Verify alarm was created
+      const alarms = await chrome.alarms.getAll();
+      console.log('All alarms after creation:', alarms);
+      
+      const message = delayMinutes === 0 
+        ? chrome.i18n.getMessage('testNotificationScheduled') || 'Test notification scheduled!'
+        : chrome.i18n.getMessage('testNotificationScheduledIn', [delayMinutes.toString()]) || `Test notification scheduled in ${delayMinutes} minute(s)!`;
+      
+      alert(message);
+    } catch (error) {
+      console.error('Failed to schedule test notification:', error);
+      alert('Failed to schedule test notification');
     }
   }
 }

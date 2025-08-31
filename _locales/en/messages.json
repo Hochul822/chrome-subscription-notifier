@@ -164,5 +164,125 @@
   "dismiss": {
     "message": "Dismiss",
     "description": "Notification dismiss button text"
+  },
+  "subscriptionDateInPast": {
+    "message": "Subscription date cannot be in the past",
+    "description": "Validation message for past subscription date"
+  },
+  "addToCalendarPrompt": {
+    "message": "Do you want to add $serviceName$ billing date to Google Calendar?",
+    "description": "Prompt to ask user about adding to Google Calendar",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "Netflix"
+      }
+    }
+  },
+  "calendarPermissionDenied": {
+    "message": "Calendar permission was denied. You can try again later.",
+    "description": "Message when user denies calendar permission"
+  },
+  "calendarAddFailed": {
+    "message": "Failed to add to Google Calendar. Please check your permissions.",
+    "description": "Message when calendar addition fails"
+  },
+  "calendarAddSuccess": {
+    "message": "Successfully added to Google Calendar!",
+    "description": "Message when calendar addition succeeds"
+  },
+  "calendarEventTitle": {
+    "message": "$serviceName$ Billing",
+    "description": "Google Calendar event title",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "Netflix"
+      }
+    }
+  },
+  "calendarEventDescription": {
+    "message": "Billing date for $serviceName$ subscription ($billingCycle$)",
+    "description": "Google Calendar event description",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "Netflix"
+      },
+      "billingCycle": {
+        "content": "$2",
+        "example": "Monthly"
+      }
+    }
+  },
+  "upcomingBillTitle": {
+    "message": "Subscription Bill Tomorrow",
+    "description": "Daily notification title for single upcoming bill"
+  },
+  "upcomingBillsTitle": {
+    "message": "Multiple Bills Tomorrow",
+    "description": "Daily notification title for multiple upcoming bills"
+  },
+  "upcomingBillSingle": {
+    "message": "$serviceName$ will be billed tomorrow!",
+    "description": "Daily notification message for single upcoming bill",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "Netflix"
+      }
+    }
+  },
+  "upcomingBillMultiple": {
+    "message": "$count$ subscriptions will be billed tomorrow: $serviceNames$",
+    "description": "Daily notification message for multiple upcoming bills",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "serviceNames": {
+        "content": "$2",
+        "example": "Netflix, Spotify, Amazon Prime"
+      }
+    }
+  },
+  "testNotifications": {
+    "message": "Test Notifications",
+    "description": "Test notifications section title"
+  },
+  "testNow": {
+    "message": "Test Now",
+    "description": "Test now button text"
+  },
+  "test1Min": {
+    "message": "Test in 1 minute",
+    "description": "Test in 1 minute button text"
+  },
+  "test10Min": {
+    "message": "Test in 10 minutes",
+    "description": "Test in 10 minutes button text"
+  },
+  "testNotificationTitle": {
+    "message": "Test Notification",
+    "description": "Test notification title"
+  },
+  "testNotificationMessage": {
+    "message": "This is a test notification from Subscription Notifier!",
+    "description": "Test notification message"
+  },
+  "testNotificationScheduled": {
+    "message": "Test notification scheduled!",
+    "description": "Message when test notification is scheduled"
+  },
+  "testNotificationScheduledIn": {
+    "message": "Test notification scheduled in $minutes$ minute(s)!",
+    "description": "Message when test notification is scheduled with delay",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   }
 }

@@ -7,12 +7,24 @@
   "permissions": [
     "storage",
     "notifications",
-    "alarms"
+    "alarms",
+    "identity",
+    "idle"
   ],
+  "oauth2": {
+    "client_id": "738127726525-7h0mtljuqjj4rainnfivh2ih747ibk9u.apps.googleusercontent.com",
+    "scopes": [
+      "https://www.googleapis.com/auth/calendar.events"
+    ]
+  },
   "web_accessible_resources": [
     {
-      "resources": ["icons/*.png"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "icons/*.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ],
   "background": {

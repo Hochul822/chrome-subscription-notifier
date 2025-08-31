@@ -142,6 +142,26 @@ class SubscriptionManager {
     }
   }
 
+  async getSettings() {
+    try {
+      const result = await chrome.storage.local.get(['appSettings']);
+      return result.appSettings || {};
+    } catch (error) {
+      console.error('Failed to get settings:', error);
+      return {};
+    }
+  }
+
+  async updateSettings(newSettings) {
+    try {
+      const currentSettings = await this.getSettings();
+      const updatedSettings = { ...currentSettings, ...newSettings };
+      await chrome.storage.local.set({ appSettings: updatedSettings });
+    } catch (error) {
+      console.error('Failed to update settings:', error);
+    }
+  }
+
   renderServiceButtons() {
     const container = document.getElementById('serviceButtons');
     if (!container) return;
@@ -171,6 +191,13 @@ class SubscriptionManager {
   }
 
   setupEventListeners() {
+    // Set default date to today
+    const subscriptionDateInput = document.getElementById('subscriptionDate');
+    if (subscriptionDateInput) {
+      const today = new Date().toISOString().split('T')[0];
+      subscriptionDateInput.value = today; // Default to today
+    }
+
     const customReminderCheckbox = document.getElementById('customReminder');
     const customReminderDays = document.getElementById('customReminderDays');
     
@@ -200,6 +227,13 @@ class SubscriptionManager {
 
     const test10MinButton = document.getElementById('test10Min');
     test10MinButton?.addEventListener('click', () => this.sendTestNotification(10));
+
+    const testDailyCheckButton = document.getElementById('testDailyCheck');
+    testDailyCheckButton?.addEventListener('click', () => this.testDailyBillingCheck());
+
+    const testAlarmSchedulingButton = document.getElementById('testAlarmScheduling');
+    testAlarmSchedulingButton?.addEventListener('click', () => this.testAlarmScheduling());
+
   }
 
   fillServiceData(serviceName) {
@@ -282,17 +316,18 @@ class SubscriptionManager {
       return;
     }
 
+    // Parse subscription date
+    const subscriptionDate = new Date(subscriptionDateStr);
+    subscriptionDate.setHours(0, 0, 0, 0); // Reset to start of day for fair comparison
+
     // Validate that next billing date will be in the future
     const nextBillingDate = this.calculateNextBillingDate(subscriptionDateStr, billingCycle);
-    const today = new Date();
+    const now = new Date();
     
-    if (nextBillingDate <= today) {
+    if (nextBillingDate <= now) {
       alert(chrome.i18n.getMessage('subscriptionDateTooOld'));
       return;
     }
-
-    const subscriptionDate = new Date(subscriptionDateStr);
-    const now = new Date();
 
     const newSubscription = {
       id: Date.now().toString(),
@@ -306,9 +341,35 @@ class SubscriptionManager {
       updatedAt: now
     };
 
+    // Check if user has calendar integration enabled
+    const settings = await this.getSettings();
+    if (settings.askForCalendar !== false) {
+      const addToCalendar = confirm(
+        chrome.i18n.getMessage('addToCalendarPrompt', [serviceName]) || 
+        `Do you want to add ${serviceName} billing date to Google Calendar?`
+      );
+
+      if (addToCalendar) {
+        try {
+          await this.addToGoogleCalendar(newSubscription);
+          // Store successful calendar integration
+          await this.updateSettings({ lastCalendarSync: new Date().toISOString() });
+        } catch (error) {
+          console.error('Failed to add to Google Calendar:', error);
+          if (error.message.includes('User did not approve')) {
+            alert(chrome.i18n.getMessage('calendarPermissionDenied') || 'Calendar permission was denied. You can try again later.');
+          } else {
+            alert(chrome.i18n.getMessage('calendarAddFailed') || 'Failed to add to Google Calendar. Please check your permissions.');
+          }
+        }
+      }
+    }
+
     this.subscriptions.push(newSubscription);
     await this.saveSubscriptions();
-    await this.scheduleNotifications(newSubscription);
+    
+    // Let the background service handle scheduling via storage change event
+    console.log('🔔 New subscription added, background service will handle scheduling');
     
     this.clearForm();
     this.renderSubscriptions();
@@ -331,7 +392,10 @@ class SubscriptionManager {
   async removeSubscription(id) {
     this.subscriptions = this.subscriptions.filter(sub => sub.id !== id);
     await this.saveSubscriptions();
-    await this.clearNotifications(id);
+    
+    // Background service will handle clearing notifications via storage change event
+    console.log('🗑️ Subscription removed, background service will handle cleanup');
+    
     this.renderSubscriptions();
   }
 
@@ -477,38 +541,8 @@ class SubscriptionManager {
     }
   }
 
-  async scheduleNotifications(subscription) {
-    try {
-      for (const reminderDays of subscription.reminderDays) {
-        const reminderDate = new Date(subscription.nextBillingDate);
-        reminderDate.setDate(reminderDate.getDate() - reminderDays);
-        
-        if (reminderDate > new Date()) {
-          const alarmName = `${subscription.id}_${reminderDays}`;
-          await chrome.alarms.create(alarmName, {
-            when: reminderDate.getTime()
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Failed to schedule notifications:', error);
-    }
-  }
-
-  async clearNotifications(subscriptionId) {
-    try {
-      const alarms = await chrome.alarms.getAll();
-      const subscriptionAlarms = alarms.filter(alarm => 
-        alarm.name.startsWith(`${subscriptionId}_`)
-      );
-      
-      for (const alarm of subscriptionAlarms) {
-        await chrome.alarms.clear(alarm.name);
-      }
-    } catch (error) {
-      console.error('Failed to clear notifications:', error);
-    }
-  }
+  // Note: Alarm scheduling is now handled by the background service
+  // This ensures no conflicts and proper service worker persistence
 
   async sendTestNotification(delayMinutes) {
     try {
@@ -531,6 +565,116 @@ class SubscriptionManager {
       console.error('Failed to schedule test notification:', error);
       alert('Failed to schedule test notification');
     }
+  }
+
+  async testDailyBillingCheck() {
+    try {
+      // Send message to background script to trigger daily check
+      await chrome.runtime.sendMessage({ action: 'testDailyCheck' });
+      alert('Daily billing check triggered! Check console for details.');
+    } catch (error) {
+      console.error('Failed to trigger daily check:', error);
+      alert('Failed to trigger daily check');
+    }
+  }
+
+  async testAlarmScheduling() {
+    try {
+      // Send message to background script to trigger alarm scheduling test
+      await chrome.runtime.sendMessage({ action: 'testAlarmScheduling' });
+      alert('Alarm scheduling test triggered! Check console for details.');
+    } catch (error) {
+      console.error('Failed to trigger alarm scheduling test:', error);
+      alert('Failed to trigger alarm scheduling test');
+    }
+  }
+
+  async addToGoogleCalendar(subscription) {
+    try {
+      console.log('Starting Google Calendar integration...');
+      
+      // Get OAuth token with better error handling
+      const token = await this.getGoogleCalendarToken();
+      if (!token) {
+        throw new Error('Failed to get authentication token');
+      }
+      
+      console.log('Token obtained, creating calendar event...');
+      
+      // Create calendar event
+      const event = {
+        summary: chrome.i18n.getMessage('calendarEventTitle', [subscription.name]) || `${subscription.name} Billing`,
+        description: chrome.i18n.getMessage('calendarEventDescription', [subscription.name, this.getLocalizedBillingCycle(subscription.billingCycle)]) || 
+                    `Billing date for ${subscription.name} subscription (${this.getLocalizedBillingCycle(subscription.billingCycle)})`,
+        start: {
+          date: subscription.nextBillingDate.toISOString().split('T')[0]
+        },
+        end: {
+          date: subscription.nextBillingDate.toISOString().split('T')[0]
+        },
+        reminders: {
+          useDefault: false,
+          overrides: subscription.reminderDays.map(days => ({
+            method: 'popup',
+            minutes: days * 24 * 60
+          }))
+        }
+      };
+
+      const response = await fetch('https://www.googleapis.com/calendar/v3/calendars/primary/events', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(event)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('Calendar API error:', response.status, errorText);
+        throw new Error(`Calendar API error: ${response.status} - ${errorText}`);
+      }
+
+      const result = await response.json();
+      console.log('Event created successfully:', result.htmlLink);
+      
+      // Store calendar event info with subscription
+      subscription.calendarEventId = result.id;
+      subscription.calendarEventLink = result.htmlLink;
+      
+      alert(chrome.i18n.getMessage('calendarAddSuccess') || 'Successfully added to Google Calendar!');
+      
+      return result;
+    } catch (error) {
+      console.error('Error adding to Google Calendar:', error);
+      
+      // More specific error messages
+      if (error.message.includes('User did not approve')) {
+        throw new Error('User did not approve calendar access');
+      } else if (error.message.includes('403')) {
+        throw new Error('Calendar access forbidden. Please check permissions.');
+      } else if (error.message.includes('401')) {
+        throw new Error('Authentication failed. Please try again.');
+      }
+      
+      throw error;
+    }
+  }
+
+  async getGoogleCalendarToken() {
+    return new Promise((resolve, reject) => {
+      console.log('Requesting Google Calendar token...');
+      chrome.identity.getAuthToken({ interactive: true }, (token) => {
+        if (chrome.runtime.lastError) {
+          console.error('OAuth error:', chrome.runtime.lastError);
+          reject(new Error(chrome.runtime.lastError.message));
+        } else {
+          console.log('Token received:', token ? 'SUCCESS' : 'FAILED');
+          resolve(token);
+        }
+      });
+    });
   }
 }
 

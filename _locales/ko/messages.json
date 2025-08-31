@@ -164,5 +164,125 @@
   "dismiss": {
     "message": "닫기",
     "description": "Notification dismiss button text"
+  },
+  "subscriptionDateInPast": {
+    "message": "구독 시작일은 과거일 수 없습니다",
+    "description": "Validation message for past subscription date"
+  },
+  "addToCalendarPrompt": {
+    "message": "$serviceName$ 결제일을 Google 캘린더에 추가하시겠습니까?",
+    "description": "Prompt to ask user about adding to Google Calendar",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "넷플릭스"
+      }
+    }
+  },
+  "calendarPermissionDenied": {
+    "message": "캘린더 권한이 거부되었습니다. 나중에 다시 시도해보세요.",
+    "description": "Message when user denies calendar permission"
+  },
+  "calendarAddFailed": {
+    "message": "Google 캘린더에 추가하지 못했습니다. 권한을 확인해주세요.",
+    "description": "Message when calendar addition fails"
+  },
+  "calendarAddSuccess": {
+    "message": "Google 캘린더에 성공적으로 추가되었습니다!",
+    "description": "Message when calendar addition succeeds"
+  },
+  "calendarEventTitle": {
+    "message": "$serviceName$ 결제",
+    "description": "Google Calendar event title",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "넷플릭스"
+      }
+    }
+  },
+  "calendarEventDescription": {
+    "message": "$serviceName$ 구독 결제일 ($billingCycle$)",
+    "description": "Google Calendar event description",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "넷플릭스"
+      },
+      "billingCycle": {
+        "content": "$2",
+        "example": "월간"
+      }
+    }
+  },
+  "upcomingBillTitle": {
+    "message": "내일 구독료 결제",
+    "description": "Daily notification title for single upcoming bill"
+  },
+  "upcomingBillsTitle": {
+    "message": "내일 여러 구독료 결제",
+    "description": "Daily notification title for multiple upcoming bills"
+  },
+  "upcomingBillSingle": {
+    "message": "$serviceName$ 구독료가 내일 결제됩니다!",
+    "description": "Daily notification message for single upcoming bill",
+    "placeholders": {
+      "serviceName": {
+        "content": "$1",
+        "example": "넷플릭스"
+      }
+    }
+  },
+  "upcomingBillMultiple": {
+    "message": "$count$개의 구독이 내일 결제됩니다: $serviceNames$",
+    "description": "Daily notification message for multiple upcoming bills",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      },
+      "serviceNames": {
+        "content": "$2",
+        "example": "넷플릭스, 스포티파이, 아마존 프라임"
+      }
+    }
+  },
+  "testNotifications": {
+    "message": "알림 테스트",
+    "description": "Test notifications section title"
+  },
+  "testNow": {
+    "message": "지금 테스트",
+    "description": "Test now button text"
+  },
+  "test1Min": {
+    "message": "1분 후 테스트",
+    "description": "Test in 1 minute button text"
+  },
+  "test10Min": {
+    "message": "10분 후 테스트",
+    "description": "Test in 10 minutes button text"
+  },
+  "testNotificationTitle": {
+    "message": "테스트 알림",
+    "description": "Test notification title"
+  },
+  "testNotificationMessage": {
+    "message": "구독 알리미 테스트 알림입니다!",
+    "description": "Test notification message"
+  },
+  "testNotificationScheduled": {
+    "message": "테스트 알림이 예약되었습니다!",
+    "description": "Message when test notification is scheduled"
+  },
+  "testNotificationScheduledIn": {
+    "message": "$minutes$분 후 테스트 알림이 예약되었습니다!",
+    "description": "Message when test notification is scheduled with delay",
+    "placeholders": {
+      "minutes": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
   }
 }
